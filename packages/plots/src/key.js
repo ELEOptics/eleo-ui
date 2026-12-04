@@ -28,7 +28,7 @@ function fillOf(col) { return col.indexOf("var(") === 0 ? ' fill="' + col + '"' 
 
 /* Phase two: the markup, the first row's top at y, a row every 1.4 t below. `o.mark` puts data-key on each label's <text>. */
 export function keyMarkup(places, entries, t, y, o) {
-  var mk = o && o.mark ? " data-key" : "", ts = ' style="font-size:' + +t.toFixed(3) + 'px"', g = "";
+  var mk = o && o.mark ? " data-key=\"\"" : "", ts = ' style="font-size:' + +t.toFixed(3) + 'px"', g = "";
   entries.forEach(function (e, k) {
     var x = r2(places[k][0]), ky = r2(y + 1.4 * t * places[k][1]), col = e.col || idx(e.index || 0), s = r2(sw(e, t)), kind = e.kind || "square";
     if (kind === "line") g += '<line x1="' + x + '" y1="' + r2(ky + 0.4 * t) + '" x2="' + r2(x + s) + '" y2="' + r2(ky + 0.4 * t) + '" stroke="' + col + '" stroke-width="' + r2(0.15 * t) + '"' + (e.cap ? ' stroke-linecap="' + e.cap + '"' : "") + (e.dash ? ' stroke-dasharray="' + e.dash + '"' : "") + ' fill="none"/>';
