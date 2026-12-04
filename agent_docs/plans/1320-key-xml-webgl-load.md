@@ -82,6 +82,8 @@ Demo: `npx playwright test export.spec -g "parse as XML|Blob's type"` green in t
 | [#1215] reuse | `toDataUrl` names the font type itself; patch changeset; unskip O3 | Keep `FileReader` and rewrite the prefix, `'data:' + type + result.slice(result.indexOf(';base64,'))`, when the URL names a font extension, because then neither the Blob's slice nor its type reaches the URL (critic's alternative, smaller than building base64 from `arrayBuffer()`); considered re-slicing with a type check, ruled out: it still trusts the Blob. Changeset: `"@eleoptics/plots": patch`, "An embedded font keeps its font type in Firefox" | `packages/plots/src/export.js`, `.changeset/font-type.md`, `tests/export.spec.js` (unskip) | `tests/export.spec.js::font MIME ignores the Blob's type` | #1324 |
 | #1335 | The plots README shows `data-key=""` (CR #1334, review M2 finding 1) | Edit the two README lines and pin them with a unit test against `keyMarkup`'s output, because the README is what consumers read as the returned string; considered the README edit alone, ruled out: nothing would catch the next drift | `packages/plots/README.md`, `tests/unit/key.test.js` | `tests/unit/key.test.js::the README shows the key label markup keyMarkup writes` | #1319 |
 
+Done 2026-12-04: review round 2 (Review M2: 0 blocking, nothing pulled in; blocking + pulled in by round: 1, 0); full gate green on 32b89a3 (509 passed in 4.5 min, then 73 `@webgl` in 1.4 min); CI pending on 32b89a3 at the tick. Demo: `keyed renderers parse as XML` and `font MIME ignores the Blob's type` green in three browsers; the built `curve` with a labelled series through `xmllint --noout` is well-formed (`data-key=""`); `SHOTS_BASE` 0 differing. CRs: #1331 rejected and #1332, #1334 accepted by the orchestrator. Demo pending.
+
 ## Risks and spikes
 
 | Risk | Impact | Spike or mitigation |
@@ -109,3 +111,4 @@ Demo: `npx playwright test export.spec -g "parse as XML|Blob's type"` green in t
 - 2026-12-04 CR #1331 (orchestrator): rejected; #1324 registers its tests behind `P1320=1`, not `test.skip` (gate.test.js refuses a skip beside `browserName`; precedent #1176). #1319 and #1215 remove the guards.
 - 2026-12-04 CR #1332 (orchestrator): accepted; #1333 makes the baseline comparisons ignore `data-key` in either form, before #1319.
 - 2026-12-04 review M2 round 1 (code-reviewer, claude-fable-5-1): 1 blocking (the plots README's bare `data-key`), filed as CR #1334, accepted by the orchestrator (a non-Core doc): #1335 in M2.
+- 2026-12-04 review M2 round 2 (code-reviewer, claude-fable-5-1): 0 blocking, 0 backlog, nothing pulled in; CR #1332 and #1334 resolved, #1331 holds. M2 ticked; demo pending.
