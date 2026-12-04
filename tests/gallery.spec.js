@@ -22,7 +22,7 @@ const inkByTile = (page, theme) => page.locator(`.theme[data-theme="${theme}"] [
   return { tile: el.dataset.tile, svgMarks: svg ? svg.querySelectorAll('path, line, circle, rect, polyline').length : 0, inked };
 }));
 
-test('gallery renders every tile in both themes', async ({ page }) => {
+test('gallery renders every tile in both themes', { tag: '@webgl' }, async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -41,7 +41,7 @@ test('gallery renders every tile in both themes', async ({ page }) => {
 // Plan #162, #174, #222: a missing phos-core recording fails its one tile, not the page. oracle: property, one broken
 // tile doesn't blank the others. The 404 and the gallery's own report of it are the expected console errors.
 for (const [fixture, lens, blanked] of [['mtf', 'achromat', ['mtf', 'mtf-limits']], ['field-curvature', 'achromat', ['fieldCurvature']], ['distortion', 'achromat', ['distortion']], ['spot', 'achromat', ['spot']], ['seidel', 'achromat', ['seidel', 'seidel-terms']], ['layout', 'wandersleb', ['layout2D-wandersleb']], ['layout', 'cassegrain', ['layout2D-cassegrain', 'layout2D-cassegrain-dead-hidden', 'layout3D-cassegrain']], ['psf', 'cooke', ['psf-recorded', 'psf-log']], ['wavefront', 'cooke', ['wavefront-recorded']], ['footprint', 'cooke', ['footprint']], ['fans', 'achromat', ['rayFan']]]) {
-  test(`a missing phos-core fixture blanks only its tiles: ${lens === 'achromat' ? '' : lens + ' '}${fixture}`, async ({ page }) => {
+  test(`a missing phos-core fixture blanks only its tiles: ${lens === 'achromat' ? '' : lens + ' '}${fixture}`, { tag: '@webgl' }, async ({ page }) => {
     const thrown = [];
     page.on('pageerror', (e) => thrown.push(e.message));
     await page.route(`**/${lens}-${fixture}.json`, (route) => route.fulfill({ status: 404, body: '' }));
@@ -127,7 +127,7 @@ for (const [tile, fixture] of [['footprint', 'cooke-footprint.json'], ['rayFan',
 // Plan #90, #131, #1258 #1204: a missing sample.json (which the gallery fetches and draws its sample tiles from) fails the tiles that draw the sample, not the page. oracle: property,
 // the tiles that bring their own data (glasses, the recorded curves and spot) or need none (airy, icons) still draw. The 404 is the expected
 // console error.
-test('a missing sample.json blanks only the sample tiles', async ({ page }) => {
+test('a missing sample.json blanks only the sample tiles', { tag: '@webgl' }, async ({ page }) => {
   const thrown = [];
   page.on('pageerror', (e) => thrown.push(e.message));
   await page.route('**/sample.json', (route) => route.fulfill({ status: 404, body: '' }));
@@ -637,7 +637,7 @@ test('text follows ADR-0003 on every framed tile (U18)', async ({ page }) => {
 });
 
 // CR #632 (issue #634): canvas tiles draw through fit at their body's width and the device pixel ratio (layout3D's clamped to 2-3), so a resize redraws them. oracle: property, backing width vs rendered width x dpr.
-test('canvas tiles redraw at their width (#632)', async ({ page }) => {
+test('canvas tiles redraw at their width (#632)', { tag: '@webgl' }, async ({ page }) => {
   const widths = () => page.locator('[data-canvas]').evaluateAll((els) => els.map((c) => ({
     id: c.dataset.canvas + '|' + c.closest('.theme').dataset.theme,
     backing: c.width, backingH: c.height, rendered: c.getBoundingClientRect().width, renderedH: c.getBoundingClientRect().height, dpr: c.dataset.canvas.startsWith('layout3D') ? Math.max(2, Math.min(3, window.devicePixelRatio)) : window.devicePixelRatio,
@@ -831,7 +831,7 @@ test('fan and footprint keys', async ({ page }) => {
 
 // Plan #1193 M2, issue #1249 (spike for ADR-0005, outcome O9): WebGL through three.js draws a full-density lens in Chromium, Firefox and WebKit.
 // oracle: property, the fixture page's 2D canvas (an offscreen WebGLRenderer copied by drawImage) holds at least 200 pixels shaded from each of its two fills (same chromaticity within 0.03) and the fills differ; no console error. The U14 median is attached as an annotation and asserted under 16 ms only when Chromium is launched on a GPU (PERF=1 GPU=1, --use-angle=metal; CR #1257); CI's WebGL is software and times nothing.
-test('layout3D tiles draw', async ({ page }) => {
+test('layout3D tiles draw', { tag: '@webgl' }, async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -877,7 +877,7 @@ document.body.dataset.ready = 'true';
   await expect(page.locator('body[data-ready]')).toHaveCount(1);
 };
 
-test('layout3D no WebGL names layout3D', async ({ page }) => {
+test('layout3D no WebGL names layout3D', { tag: '@webgl' }, async ({ page }) => {
   const layout = JSON.parse(readFileSync(new URL('./fixtures/layouts/analysis-glasses.json', import.meta.url)));
   await render3dPage(page);
   const message = await page.evaluate((data) => {
@@ -889,7 +889,7 @@ test('layout3D no WebGL names layout3D', async ({ page }) => {
   expect(message).toContain('layout3D: WebGL is not available');
 });
 
-test('layout3D 40 redraws, no context lost', async ({ page }) => {
+test('layout3D 40 redraws, no context lost', { tag: '@webgl' }, async ({ page }) => {
   // 40 draws at 280 x 160 take about 13 s alone on software WebGL (SwiftShader) and more when the full gate runs specs in parallel: 120 s.
   test.setTimeout(120_000);
   const layout = JSON.parse(readFileSync(new URL('./fixtures/layouts/analysis-glasses.json', import.meta.url)));
@@ -912,7 +912,7 @@ HTMLCanvasElement.prototype.getContext = function (type, ...rest) { const c = ge
 
 // O9 on the gallery's own 3D tiles (plan #1193, #1253 swapped them to three.js; #1256 unskipped this).
 // oracle: property, as above (WebGL through three.js draws a full-density lens): each theme's layout3D, layout3D-front and layout3D-glasses canvases hold at least 200 pixels that differ from the tile's background (its corner pixel) by more than 30 in the channel sum; the glasses tile's two fills are checked by 'layout3D glasses tile draws'. No console error and no page error.
-test('layout3D tiles draw on the gallery', async ({ page }) => {
+test('layout3D tiles draw on the gallery', { tag: '@webgl' }, async ({ page }) => {
   // every CI browser has software WebGL (about 125 ms a frame): the test draws the 3D tiles it scrolls to, and the full gate runs specs in parallel: 120 s.
   test.setTimeout(120_000);
   const errors = [];
@@ -935,7 +935,7 @@ test('layout3D tiles draw on the gallery', async ({ page }) => {
 
 // Plan #1193, #1277 (review M2 round 1, finding 7): a canvas tile that throws skips only itself, as a map tile does.
 // oracle: property, with getContext('webgl2'|'webgl') stubbed to null before load, layout3D throws on every 3D tile: the console names each of the eight skipped tiles (four kinds, two themes), no page error, and the airy canvases still hold ink.
-test('a failing 3D tile skips only itself', async ({ page }) => {
+test('a failing 3D tile skips only itself', { tag: '@webgl' }, async ({ page }) => {
   // the stub makes renderer() throw `layout3D: WebGL is not available` on every 3D tile, so no renderer is built and the test needs only the default timeout.
   const skipped = [];
   const thrown = [];
@@ -964,7 +964,7 @@ test('a failing 3D tile skips only itself', async ({ page }) => {
 
 // Plan #1193 (agent_docs/plans/1193-layout3d-typed-major.md), outcome O1 and O4 (issue #1198). The layout3D tile on the Cooke glasses fills each glass with glassFill's fill.
 // oracle: property, glassLegend's swatches give the fill of each named glass (N-SK16, F2); the gallery tile's own canvas (its backing pixels, rays included) holds at least 200 pixels shaded from each fill (same chromaticity within 0.015, a brightness scale only) and the two fills' chromaticities differ by more than 0.03.
-test('layout3D glasses tile draws', async ({ page }) => {
+test('layout3D glasses tile draws', { tag: '@webgl' }, async ({ page }) => {
   await page.goto('/gallery/');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
   for (const theme of ['light', 'dark']) {
@@ -993,7 +993,7 @@ test('layout3D glasses tile draws', async ({ page }) => {
 
 // Plan #1193 M3, issue #1263, outcome O9 (the gate that proves it). The gallery draws a layout3D canvas only when it is near the viewport, so a load that never scrolls to the 3D tiles pays nothing for them (about 3.9 s a load before, 0.37 s without them, software WebGL).
 // oracle: property, at the top of the page no 3D canvas has data-drawn or ink, each already has its final box, and scrolling one into view draws it without moving any tile's document position; measurement, outside CI, a Chromium load to data-ready under 1.5 s (3.9 s measured on 17be2f8; ADR-0005: CI times nothing).
-test('3D tiles draw when scrolled into view', async ({ page, browserName }) => {
+test('3D tiles draw when scrolled into view', { tag: '@webgl' }, async ({ page, browserName }) => {
   test.setTimeout(120_000);
   const tops = () => page.locator('[data-tile]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top + window.scrollY));
   const t0 = Date.now();
@@ -1029,7 +1029,7 @@ test('3D tiles draw when scrolled into view', async ({ page, browserName }) => {
 
 // Plan #1193 M3, issue #1202, outcome O4. The layout3D tile on the recorded Cassegrain (the same recording as the 2D Cassegrain tiles) draws its mirrors, rays and obscuration.
 // oracle: property, in each theme the tile's canvas holds at least 200 pixels that differ from its background (its corner pixel) by more than 30 in the channel sum; no console error and no page error. The shape of the bodies is O3's (tests/unit/layout3d.test.js).
-test('layout3D cassegrain tile draws', async ({ page }) => {
+test('layout3D cassegrain tile draws', { tag: '@webgl' }, async ({ page }) => {
   test.setTimeout(120_000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -1051,7 +1051,7 @@ test('layout3D cassegrain tile draws', async ({ page }) => {
 
 // Plan #1193 M1, issue #1233 (review M1 round 2, finding 1; was #1229). A fill valid at parse time but invalid at computed-value time (a browser without oklch(from ...); simulated by an unknown function that still holds var()) paints crown: the probe inherits it from a crown-coloured wrapper.
 // oracle: CSS Variables spec, a declaration whose var() substitution is invalid at computed-value time computes as `unset`, and `color` inherits; in Chromium `s.style.color = 'notacolorfn(var(--glass-crown))'` keeps the inline value yet computes to the parent's colour. A canvas drawn with the fills swapped for `oklchx(from ...)` equals, channel for channel, one drawn with the same fills set to var(--glass-crown), and that canvas holds at least 200 lit pixels.
-test('layout3D rejected fill falls back to crown', async ({ page }) => {
+test('layout3D rejected fill falls back to crown', { tag: '@webgl' }, async ({ page }) => {
   await page.goto('/gallery/');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
   for (const theme of ['light', 'dark']) {
@@ -1086,7 +1086,7 @@ test('layout3D rejected fill falls back to crown', async ({ page }) => {
 
 // Plan #677 (agent_docs/plans/677-gallery-polish.md), outcome O4 (issue #690; #696 unskips); plan #1193 #1253 moves it to three.js. layout3D draws the rays over the image plane they end on.
 // oracle: user request 9 (rays over the plane they end on); property: the image plane's projected square, from the scene's own camera matrices (three's Vector3.project, here in node), shrunk 10%: sampled points of it are not the background in the bare drawing (rays: false), and some of them differ once the rays are drawn, in both themes, in the default view.
-test('layout3D rays over the image plane', async ({ page }) => {
+test('layout3D rays over the image plane', { tag: '@webgl' }, async ({ page }) => {
   const data = JSON.parse(readFileSync(new URL('../packages/plots/src/sample.json', import.meta.url))).layout, W = 560, H = 320;
   const { scene, camera } = layout3dScene(data, { width: W, height: H }, () => 0x808080);
   const plane = []; scene.traverse((o) => { if (o.isMesh && o.userData.image) plane.push(o); });

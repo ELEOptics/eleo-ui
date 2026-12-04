@@ -115,7 +115,7 @@ test('nothing pending', async () => {
 
 // Plan #1320, issue #1322: the three.js tests are the ones a loaded Mac times out, so the gate runs them in a pass of their own, selected by tag. Written skipped; #1323 unskips it.
 // oracle: property, the gate specs' sources (every test that draws a 3D canvas carries @webgl, no other does); spec Playwright test tags (playwright.dev/docs/test-annotations#tag-tests)
-test('every 3D test is tagged @webgl', { skip: 'plan #1320, issue #1323 tags the tests' }, () => {
+test('every 3D test is tagged @webgl', () => {
   const optIn = ['perf.spec.js', 'gallery-shots.spec.js']; // PERF=1 and SHOTS=1 only: the gate does not run them
   const draws3D = /\b(draw3D|drawn3D|render3dPage)\(|\bELEO\.layout3D\(|layout3d-spike/;
   const wrong = [];

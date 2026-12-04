@@ -4,7 +4,7 @@ import { draw3D } from './page-helpers.js';
 
 // CR #632 (issue #634, #638): canvas tiles draw through fit at their body's width and the device pixel ratio (layout3D's clamped to 2-3). A pixel-ratio change at the same CSS width redraws them.
 // oracle: property backing width = rendered width x dpr
-test('canvas tiles redraw at the device pixel ratio (#638)', async ({ page }) => {
+test('canvas tiles redraw at the device pixel ratio (#638)', { tag: '@webgl' }, async ({ page }) => {
   const widths = () => page.locator('[data-canvas]').evaluateAll((els) => els.map((c) => ({
     backing: c.width, rendered: c.getBoundingClientRect().width, dpr: c.dataset.canvas.startsWith('layout3D') ? Math.max(2, Math.min(3, window.devicePixelRatio)) : window.devicePixelRatio,
   })));
