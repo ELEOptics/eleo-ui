@@ -132,3 +132,27 @@ test('every 3D test is tagged @webgl', () => {
   }
   assert.deepEqual(wrong, []);
 });
+
+// Plan #1320, issue #1309 (re-scoped by CR #1327): the gate and CI run the @webgl tests in a Playwright pass after the rest, so the 3D tests meet a machine the other tests have left idle.
+// oracle: property, the gate's sources (check.sh and each ci.yml Playwright step); spec Playwright CLI --grep and --grep-invert (playwright.dev/docs/test-cli)
+test('the 3D tests run in a pass after the rest', () => {
+  for (const path of ['scripts/check.sh', '.github/workflows/ci.yml']) {
+    // every non-comment line that runs the tests; its projects are what is left after the tag selector
+    const runs = read(path).split('\n').map((l) => l.trim()).filter((l) => /playwright test\b/.test(l) && !l.startsWith('#'));
+    assert.ok(runs.length > 0, `${path} runs Playwright`);
+    const byProjects = new Map();
+    runs.forEach((l, i) => {
+      const kind = /--grep-invert @webgl\b/.test(l) ? 'rest' : /--grep @webgl\b/.test(l) ? 'webgl' : 'untagged';
+      const projects = l.replace(/^.*playwright test\b/, '').replace(/--grep(-invert)? @webgl\b/, '').trim().replace(/\s+/g, ' ');
+      if (!byProjects.has(projects)) byProjects.set(projects, {});
+      byProjects.get(projects)[kind] ??= i;
+    });
+    for (const [projects, k] of byProjects) {
+      const label = `${path} (${projects || 'all projects'})`;
+      assert.equal(k.untagged, undefined, `${label} has a run with no @webgl selector`);
+      assert.ok(k.rest !== undefined, `${label} runs the rest with --grep-invert @webgl`);
+      assert.ok(k.webgl !== undefined, `${label} runs --grep @webgl`);
+      assert.ok(k.rest < k.webgl, `${label} runs the 3D tests after the rest`);
+    }
+  }
+});
