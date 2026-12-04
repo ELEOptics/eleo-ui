@@ -1,6 +1,6 @@
 # Plan #1320: Keyed plots parse as XML; the gate's flaky browser tests hold under load
 
-Status: approved 2026-12-04
+Status: done 2026-12-04
 Branch: `plan/1320-key-xml-webgl-load` PR: #1325 Depends on: none Roadmap: `agent_docs/roadmap.md`, row U
 Course check: M1 — it tests the riskiest assumption, that cutting each 3D test's own drawing is what keeps it inside its budget on a loaded Mac. Switch signals: the M1 spike counts 0 `@webgl` failures on `main` under O2's load (the load does not reproduce [#1309], so O2 proves nothing), or O2's run after the cut has any `@webgl` failure; either switches to a pass of the `@webgl` tests after the rest (`check.sh` and `ci.yml`), re-planned through a CR.
 
@@ -82,7 +82,7 @@ Demo: `npx playwright test export.spec -g "parse as XML|Blob's type"` green in t
 | [#1215] reuse | `toDataUrl` names the font type itself; patch changeset; unskip O3 | Keep `FileReader` and rewrite the prefix, `'data:' + type + result.slice(result.indexOf(';base64,'))`, when the URL names a font extension, because then neither the Blob's slice nor its type reaches the URL (critic's alternative, smaller than building base64 from `arrayBuffer()`); considered re-slicing with a type check, ruled out: it still trusts the Blob. Changeset: `"@eleoptics/plots": patch`, "An embedded font keeps its font type in Firefox" | `packages/plots/src/export.js`, `.changeset/font-type.md`, `tests/export.spec.js` (unskip) | `tests/export.spec.js::font MIME ignores the Blob's type` | #1324 |
 | #1335 | The plots README shows `data-key=""` (CR #1334, review M2 finding 1) | Edit the two README lines and pin them with a unit test against `keyMarkup`'s output, because the README is what consumers read as the returned string; considered the README edit alone, ruled out: nothing would catch the next drift | `packages/plots/README.md`, `tests/unit/key.test.js` | `tests/unit/key.test.js::the README shows the key label markup keyMarkup writes` | #1319 |
 
-Done 2026-12-04: review round 2 (Review M2: 0 blocking, nothing pulled in; blocking + pulled in by round: 1, 0); full gate green on 32b89a3 (509 passed in 4.5 min, then 73 `@webgl` in 1.4 min); CI pending on 32b89a3 at the tick. Demo: `keyed renderers parse as XML` and `font MIME ignores the Blob's type` green in three browsers; the built `curve` with a labelled series through `xmllint --noout` is well-formed (`data-key=""`); `SHOTS_BASE` 0 differing. CRs: #1331 rejected and #1332, #1334 accepted by the orchestrator. Demo pending.
+Done 2026-12-04: review round 2 (Review M2: 0 blocking, nothing pulled in; blocking + pulled in by round: 1, 0); full gate green on 32b89a3 (509 passed in 4.5 min, then 73 `@webgl` in 1.4 min); CI pending on 32b89a3 at the tick. Demo: `keyed renderers parse as XML` and `font MIME ignores the Blob's type` green in three browsers; the built `curve` with a labelled series through `xmllint --noout` is well-formed (`data-key=""`); `SHOTS_BASE` 0 differing. CRs: #1331 rejected and #1332, #1334 accepted by the orchestrator. Demo: go (user, 2026-12-04).
 
 ## Risks and spikes
 
@@ -112,3 +112,5 @@ Done 2026-12-04: review round 2 (Review M2: 0 blocking, nothing pulled in; block
 - 2026-12-04 CR #1332 (orchestrator): accepted; #1333 makes the baseline comparisons ignore `data-key` in either form, before #1319.
 - 2026-12-04 review M2 round 1 (code-reviewer, claude-fable-5-1): 1 blocking (the plots README's bare `data-key`), filed as CR #1334, accepted by the orchestrator (a non-Core doc): #1335 in M2.
 - 2026-12-04 review M2 round 2 (code-reviewer, claude-fable-5-1): 0 blocking, 0 backlog, nothing pulled in; CR #1332 and #1334 resolved, #1331 holds. M2 ticked; demo pending.
+- 2026-12-04 M2 demo: go (user).
+- 2026-12-04 plan end: `CLAUDE.md` commands re-verified: `npm ci && npm run build` and both `scripts/check.sh` forms (green on 32b89a3), `npm run test:unit` (362 pass, 0 fail), `npx playwright test --list` (582 tests), `npm run gallery` (serves `/gallery/`, 200), `npx changeset` (status lists the two plots patches), `core.hooksPath` is `.githooks`. Roadmap row U done; its exit wording names the gate's own `@webgl` pass (CR #1327, user).
