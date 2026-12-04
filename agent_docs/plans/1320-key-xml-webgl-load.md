@@ -1,7 +1,7 @@
 # Plan #1320: Keyed plots parse as XML; the gate's flaky browser tests hold under load
 
 Status: approved 2026-12-04
-Branch: `plan/1320-key-xml-webgl-load` PR: (draft, below) Depends on: none Roadmap: `agent_docs/roadmap.md`, row U
+Branch: `plan/1320-key-xml-webgl-load` PR: #1325 Depends on: none Roadmap: `agent_docs/roadmap.md`, row U
 Course check: M1 — it tests the riskiest assumption, that cutting each 3D test's own drawing is what keeps it inside its budget on a loaded Mac. Switch signals: the M1 spike counts 0 `@webgl` failures on `main` under O2's load (the load does not reproduce [#1309], so O2 proves nothing), or O2's run after the cut has any `@webgl` failure; either switches to a pass of the `@webgl` tests after the rest (`check.sh` and `ci.yml`), re-planned through a CR.
 
 ## Problem
