@@ -2,6 +2,7 @@
 // oracle: property no wrapped line passes the right edge; swatch markup per kind
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { keyLayout, keyMarkup, cornerBox, KEY_AT } from '../../packages/plots/src/key.js';
 
 const t = 10;
@@ -113,4 +114,15 @@ test('corner box', () => {
   const small = box('top-right', 30, 20, 50, 100, many);
   assert.equal(small.x, 30 + pad);
   assert.ok(small.h > box('top-right', 30, 20, 1000, 100, many).h, 'narrow plot wraps to more rows');
+});
+
+test('the README shows the key label markup keyMarkup writes', () => {
+  // oracle: reference. keyMarkup's output is the thing the doc must match.
+  const out = keyMarkup([[0, 0]], [{ label: 'a' }], 10, 0, { mark: true });
+  const written = out.match(/data-key(="")?/)[0];
+  assert.equal(written, 'data-key=""');
+  const readme = readFileSync(new URL('../../packages/plots/README.md', import.meta.url), 'utf8');
+  const named = readme.match(/data-key(="")?/g) || [];
+  assert.ok(named.length >= 2, 'the README names data-key');
+  for (const n of named) assert.equal(n, written, 'README shows a bare data-key');
 });
