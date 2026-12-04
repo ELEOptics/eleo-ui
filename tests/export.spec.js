@@ -546,8 +546,7 @@ test('font MIME from a mislabelled response', async ({ page }) => {
   expect(out).not.toContain('data:text/html');
 });
 
-// #1324 (plan #1320 O1, O3). The O3 test is registered only when P1320=1 and not as `test.skip`, because this file reads browserName and tests/unit/gate.test.js refuses a skip beside it (the precedent is #1176's P1175 guard).
-// O1 (#1319) is unguarded; O3 keeps its P1320 guard until #1215 removes it.
+// #1324 (plan #1320 O1, O3). Both tests are unguarded: #1319 unguarded O1 and #1215 unguarded O3.
 // oracle: spec XML 1.0 (5th ed.) section 3.1, production [41] Attribute ::= Name Eq AttValue (an attribute has a value): each returned string parses as image/svg+xml.
 test('keyed renderers parse as XML', async ({ page }) => {
   await page.goto('/gallery/');
@@ -581,7 +580,7 @@ test('keyed renderers parse as XML', async ({ page }) => {
 });
 
 // oracle: spec RFC 8081 (font/woff2 for a .woff2 resource): the embedded type comes from the URL, whatever type the browser's Blob keeps (what #1215 saw in Firefox).
-if (process.env.P1320 === '1') test("font MIME ignores the Blob's type", async ({ page }) => {
+test("font MIME ignores the Blob's type", async ({ page }) => {
   await page.addInitScript(() => { Blob.prototype.slice = function () { return this; }; });
   await page.route(/\.woff2?(\?.*)?$/, async (route) => {
     const res = await route.fetch();

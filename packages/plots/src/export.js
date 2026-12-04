@@ -14,10 +14,14 @@ const FONT_TYPES = { woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', ot
 const toDataUrl = async (url) => {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
-  let blob = await res.blob();
+  const blob = await res.blob();
   const type = FONT_TYPES[/\.([a-z0-9]+)$/i.exec(new URL(url, location.href).pathname)?.[1].toLowerCase()];
-  if (type && !blob.type.startsWith('font/')) blob = blob.slice(0, blob.size, type);
-  return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+  return new Promise((ok, no) => {
+    const r = new FileReader();
+    r.onload = () => ok(type && !blob.type.startsWith('font/') ? 'data:' + type + r.result.slice(r.result.indexOf(';base64,')) : r.result);
+    r.onerror = no;
+    r.readAsDataURL(blob);
+  });
 };
 const unquote = (v) => v.trim().replace(/^["']|["']$/g, '');
 const KEYWORD_WEIGHT = { normal: 400, bold: 700 };
