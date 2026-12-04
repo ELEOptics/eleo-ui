@@ -29,12 +29,12 @@ workflow.md TDD > Oracles). Agents propose the oracles; the user approves the co
 ## Plans
 
 Order: the rows run in file order; a row becomes a plan (`agent_docs/plans/<n>-<slug>.md`) only when it is next.
-U is next (the pick of 2026-12-04); tolerance-curve waits on ELEOptics/phos-core#372.
+U is active (plan #1320); tolerance-curve waits on ELEOptics/phos-core#372.
 Row letters and the Plan column: `agent_docs/agents/workflow.md`, Artifacts (Roadmap).
 
 | Row | Plan | Topic | After | Scope | Exit criterion | Status |
 | -- | -- | -- | -- | -- | -- | -- |
-| U |  | Plot types for phos |  | K's leftovers: `keyMarkup`'s bare `data-key` makes a keyed `curve`, `spot` or `layout2D` string malformed XML (#1319: write `data-key=""`); the three.js gallery tests time out under full-gate load (#1309: cut the load, as a Playwright `workers` cap or a serial project, not a third budget raise). | Every keyed renderer's output parses as `image/svg+xml` with no `parsererror` (the DOMParser pattern of `tests/export.spec.js`, no new dependency); the three.js gallery tests pass repeated under a load the plan names (CPU throttling or a second gate beside them), no budget raised; every tile's Playwright screenshot unchanged. | next |
+| U | #1320 | Plot types for phos |  | K's leftovers: `keyMarkup`'s bare `data-key` makes a keyed `curve`, `spot` or `layout2D` string malformed XML (#1319: write `data-key=""`); the three.js gallery tests time out under full-gate load (#1309: cut the load, as a Playwright `workers` cap or a serial project, not a third budget raise). | Every keyed renderer's output parses as `image/svg+xml` with no `parsererror` (the DOMParser pattern of `tests/export.spec.js`, no new dependency); the three.js gallery tests pass repeated under a load the plan names (CPU throttling or a second gate beside them), no budget raised; every tile's Playwright screenshot unchanged. | active |
 | tolerance-curve |  | Plot types for phos |  | The cumulative probability curve (MonteCarloTolerance) through `curve`, recorded by `scripts/record-phos-core.py`, once ELEOptics/phos-core#372 puts MonteCarloTolerance in phos-core's Python client. | U6 passes for the cumulative curve. | later |
 
 ## Decision rights
