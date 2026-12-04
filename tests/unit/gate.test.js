@@ -112,3 +112,23 @@ test('nothing pending', async () => {
     assert.deepEqual(byProject.get(p).map((t) => `${t.file} ${t.name}`).sort(), full, `${p} lists every test chromium does, bar the Chromium-only files`);
   }
 });
+
+// Plan #1320, issue #1322: the three.js tests are the ones a loaded Mac times out, so the gate runs them in a pass of their own, selected by tag. Written skipped; #1323 unskips it.
+// oracle: property, the gate specs' sources (every test that draws a 3D canvas carries @webgl, no other does); spec Playwright test tags (playwright.dev/docs/test-annotations#tag-tests)
+test('every 3D test is tagged @webgl', { skip: 'plan #1320, issue #1323 tags the tests' }, () => {
+  const optIn = ['perf.spec.js', 'gallery-shots.spec.js']; // PERF=1 and SHOTS=1 only: the gate does not run them
+  const draws3D = /\b(draw3D|drawn3D|render3dPage)\(|\bELEO\.layout3D\(|layout3d-spike/;
+  const wrong = [];
+  for (const f of readdirSync(new URL('tests/', root)).filter((n) => n.endsWith('.spec.js') && !optIn.includes(n))) {
+    // a test runs from its `test(` line to the next one; a comment line is not a call
+    const parts = read(`tests/${f}`).split(/^(?=[ \t]*test\()/m).slice(1);
+    for (const part of parts) {
+      const code = part.split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');
+      const title = code.match(/test\(\s*(['"`])(.*?)\1/)?.[2] ?? code.slice(0, 40);
+      const header = code.slice(0, code.indexOf('=>'));
+      const tagged = /@webgl/.test(header);
+      if (draws3D.test(code) !== tagged) wrong.push(`${f}: ${title} (${tagged ? 'tagged, draws no 3D' : 'draws 3D, untagged'})`);
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
