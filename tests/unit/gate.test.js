@@ -134,11 +134,13 @@ test('every 3D test is tagged @webgl', () => {
 });
 
 // Plan #1320, issue #1309 (re-scoped by CR #1327): the gate and CI run the @webgl tests in a Playwright pass after the rest, so the 3D tests meet a machine the other tests have left idle.
-// oracle: property, the gate's sources (check.sh and each ci.yml Playwright step); spec Playwright CLI --grep and --grep-invert (playwright.dev/docs/test-cli)
+// Issue #1328: `npm test`, which README.md sends people to as the gallery check, runs the same two passes.
+// oracle: property, the gate's sources (check.sh, each ci.yml Playwright step and package.json's test script); spec Playwright CLI --grep and --grep-invert (playwright.dev/docs/test-cli)
 test('the 3D tests run in a pass after the rest', () => {
-  for (const path of ['scripts/check.sh', '.github/workflows/ci.yml']) {
-    // every non-comment line that runs the tests; its projects are what is left after the tag selector
-    const runs = read(path).split('\n').map((l) => l.trim()).filter((l) => /playwright test\b/.test(l) && !l.startsWith('#'));
+  for (const path of ['scripts/check.sh', '.github/workflows/ci.yml', 'package.json']) {
+    // every non-comment line that runs the tests (for package.json, each `&&` step of the test script); its projects are what is left after the tag selector
+    const text = path === 'package.json' ? JSON.parse(read(path)).scripts.test.replaceAll('&&', '\n') : read(path);
+    const runs = text.split('\n').map((l) => l.trim()).filter((l) => /playwright test\b/.test(l) && !l.startsWith('#'));
     assert.ok(runs.length > 0, `${path} runs Playwright`);
     const byProjects = new Map();
     runs.forEach((l, i) => {
