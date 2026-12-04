@@ -56,8 +56,8 @@ No new ADR. Core: none (no change to `index.d.ts` or any `exports`).
 
 ### M1: The three.js tests hold under load GitHub: `P1320 M1: Three.js tests hold under load`
 
-Demo: the spike's baseline count on `main` beside O2's run after the cut (both under the same load, logs folded on the
-PR); `npm run test:unit` green; screenshots `0 differing`. Proves: O2. Course check here.
+Demo: the full gate green in its two passes, each pass's wall time and count (log folded on the PR); `npm run test:unit`
+green; screenshots `0 differing` against the spike's baseline. Proves: O2. Course check here.
 
 | Issue | Work item | Approach | Files | Test | After |
 | -- | -- | -- | -- | -- | -- |
@@ -65,6 +65,7 @@ PR); `npm run test:unit` green; screenshots `0 differing`. Proves: O2. Course ch
 | #1322 | O2 tag property, skipped | forced (`workflow.md`, TDD: the first item writes them skipped); in `gate.test.js` because it already reads the spec sources (`:56-60`); considered a shared-fixture check (`draw3D` asserting its tag), ruled out: it misses the two tests that call `ELEO.layout3D` directly (`gallery.spec.js:1054,1089`) | `tests/unit/gate.test.js` | `tests/unit/gate.test.js::every 3D test is tagged @webgl` |  |
 | #1323 | Tag the 14 gate tests that draw a 3D canvas `@webgl`; unskip the tag property | `{ tag: '@webgl' }` because a tag survives a rename and `--grep` selects by it; considered a title suffix, ruled out: it renames tests that issues and logs cite. Sites: `gallery.spec.js` 25, 44 (loop), 130, 640, 834, 880, 892, 915, 938, 967, 996, 1032, 1054, 1089; `pixel-ratio.spec.js` 7 | `tests/gallery.spec.js`, `tests/pixel-ratio.spec.js` | `tests/unit/gate.test.js::every 3D test is tagged @webgl` | #1322 |
 | [#1309] reuse | `check.sh` and `ci.yml` run the `@webgl` tests in a pass after the rest; the pass-order property, skipped then unskipped | forced (CR #1327, user: the course check's named switch after spike #1321 saw 0 failures on `main` under O2's load). `scripts/check.sh`: `npx playwright test --grep-invert @webgl` then `npx playwright test --grep @webgl`; `ci.yml`: each of its two Playwright steps split the same way; both header comments say why. Considered cutting each test's drawing (the plan's first shape), dropped by CR #1327 | `scripts/check.sh`, `.github/workflows/ci.yml`, `tests/unit/gate.test.js` | `tests/unit/gate.test.js::the 3D tests run in a pass after the rest` | #1323, #1321 |
+| #1328 | `npm test` runs the `@webgl` tests in a pass after the rest (review M1, finding 1) | `package.json`'s `test` script splits like `check.sh` because README.md:54 sends people to it as the gallery check; considered a README note, ruled out: the note would leave the timeout in place | `package.json`, `tests/unit/gate.test.js` | `tests/unit/gate.test.js::the 3D tests run in a pass after the rest` | #1309 |
 
 ### M2: Keyed plots parse as XML; fonts keep their type GitHub: `P1320 M2: Keyed plots parse as XML`
 
@@ -82,8 +83,6 @@ Demo: `npx playwright test export.spec -g "parse as XML|Blob's type"` green in t
 | Risk | Impact | Spike or mitigation |
 | -- | -- | -- |
 | O2's load does not reproduce [#1309] on `main` | O2 proves nothing | M1's spike counts it first; 0 failures is a switch signal |
-| The cut still times out under the load | O2 fails | Course check at M1: switch to a later serial pass through a CR, never a budget raise |
-| Fewer canvases per test lowers coverage of the dark theme's 3D redraw | a dark-only regression slips | `gallery renders every tile in both themes` still draws every 3D canvas once; only the width and redraw checks drop the dark copies |
 
 ## Change log
 
@@ -100,3 +99,4 @@ Demo: `npx playwright test export.spec -g "parse as XML|Blob's type"` green in t
 [#632]: https://github.com/ELEOptics/eleo-ui/issues/632
 - 2026-12-04 approved (user); issues #1321-#1324 created, #1309, #1319 and #1215 reused.
 - 2026-12-04 CR #1327 (user): switch to the serial pass. Spike #1321 saw 0 `@webgl` failures in 219 runs on `main` under O2's load (peak load average 39), the course check's first switch signal; `check.sh` and `ci.yml` run the `@webgl` tests after the rest, the cut item is dropped, and O2 is restated (both files are `merge.sh` security triggers: the PR merges by hand).
+- 2026-12-04 review M1 round 1: 0 blocking, 3 backlog. Finding 1 pulled into M1 as #1328; finding 2 (Demo and Risks still described the dropped cut) fixed in this commit; finding 3 filed as #1329 (O2's wording, the user's).
