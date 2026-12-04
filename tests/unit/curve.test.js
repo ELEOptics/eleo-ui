@@ -784,7 +784,7 @@ test('recorded ray fans round trip (U6)', async () => {
 test('key', async () => {
   const { frameText, frameOf } = await import('../../packages/plots/src/scale.js');
   const dims = (svg) => svg.match(/viewBox="0 0 (\S+) (\S+)"/).slice(1).map(Number);
-  const texts = (svg) => [...svg.matchAll(/<text class="eleo-tick"( data-key)? [^>]*>([^<]*)<\/text>/g)].map((m) => ({ key: !!m[1], text: m[2] }));
+  const texts = (svg) => [...svg.matchAll(/<text class="eleo-tick"( data-key="")? [^>]*>([^<]*)<\/text>/g)].map((m) => ({ key: !!m[1], text: m[2] }));
   const x = { label: 'Spatial frequency', unit: 'cycles/mm', range: [0, 400], ticks: [0, 200, 400] }, y = { label: 'Modulus', range: [0, 1] };
   const pts = [[0, 1], [400, 0]];
   const plain = ELEO.curve({ series: [{ points: pts, role: 'tangential' }], x, y });
@@ -819,7 +819,7 @@ test('key', async () => {
 test('key clears the x label', async () => {
   const x = { label: 'Spatial frequency', unit: 'cycles/mm', range: [0, 400], ticks: [0, 200, 400] }, y = { label: 'Modulus', range: [0, 1] };
   const pts = [[0, 1], [400, 0]];
-  const base = (svg, pred) => [...svg.matchAll(/<text class="eleo-tick"( data-key)? x="[^"]*" y="([^"]*)"[^>]*font-size:([\d.]+)px">([^<]*)<\/text>/g)].filter(pred).map((m) => [+m[2], +m[3]])[0];
+  const base = (svg, pred) => [...svg.matchAll(/<text class="eleo-tick"( data-key="")? x="[^"]*" y="([^"]*)"[^>]*font-size:([\d.]+)px">([^<]*)<\/text>/g)].filter(pred).map((m) => [+m[2], +m[3]])[0];
   const series = [{ points: pts, label: 'a' }];
   for (const width of [460, 900]) {
     for (const height of [undefined, 300]) {

@@ -112,3 +112,49 @@ test('nothing pending', async () => {
     assert.deepEqual(byProject.get(p).map((t) => `${t.file} ${t.name}`).sort(), full, `${p} lists every test chromium does, bar the Chromium-only files`);
   }
 });
+
+// Plan #1320, issue #1322: the three.js tests are the ones a loaded Mac times out, so the gate runs them in a pass of their own, selected by tag. Written skipped; #1323 unskips it.
+// oracle: property, the gate specs' sources (every test that draws a 3D canvas carries @webgl, no other does); spec Playwright test tags (playwright.dev/docs/test-annotations#tag-tests)
+test('every 3D test is tagged @webgl', () => {
+  const optIn = ['perf.spec.js', 'gallery-shots.spec.js']; // PERF=1 and SHOTS=1 only: the gate does not run them
+  const draws3D = /\b(draw3D|drawn3D|render3dPage)\(|\bELEO\.layout3D\(|layout3d-spike/;
+  const wrong = [];
+  for (const f of readdirSync(new URL('tests/', root)).filter((n) => n.endsWith('.spec.js') && !optIn.includes(n))) {
+    // a test runs from its `test(` line to the next one; a comment line is not a call
+    const parts = read(`tests/${f}`).split(/^(?=[ \t]*test\()/m).slice(1);
+    for (const part of parts) {
+      const code = part.split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');
+      const title = code.match(/test\(\s*(['"`])(.*?)\1/)?.[2] ?? code.slice(0, 40);
+      const header = code.slice(0, code.indexOf('=>'));
+      const tagged = /@webgl/.test(header);
+      if (draws3D.test(code) !== tagged) wrong.push(`${f}: ${title} (${tagged ? 'tagged, draws no 3D' : 'draws 3D, untagged'})`);
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
+
+// Plan #1320, issue #1309 (re-scoped by CR #1327): the gate and CI run the @webgl tests in a Playwright pass after the rest, so the 3D tests meet a machine the other tests have left idle.
+// Issue #1328: `npm test`, which README.md sends people to as the gallery check, runs the same two passes.
+// oracle: property, the gate's sources (check.sh, each ci.yml Playwright step and package.json's test script); spec Playwright CLI --grep and --grep-invert (playwright.dev/docs/test-cli)
+test('the 3D tests run in a pass after the rest', () => {
+  for (const path of ['scripts/check.sh', '.github/workflows/ci.yml', 'package.json']) {
+    // every non-comment line that runs the tests (for package.json, each `&&` step of the test script); its projects are what is left after the tag selector
+    const text = path === 'package.json' ? JSON.parse(read(path)).scripts.test.replaceAll('&&', '\n') : read(path);
+    const runs = text.split('\n').map((l) => l.trim()).filter((l) => /playwright test\b/.test(l) && !l.startsWith('#'));
+    assert.ok(runs.length > 0, `${path} runs Playwright`);
+    const byProjects = new Map();
+    runs.forEach((l, i) => {
+      const kind = /--grep-invert @webgl\b/.test(l) ? 'rest' : /--grep @webgl\b/.test(l) ? 'webgl' : 'untagged';
+      const projects = l.replace(/^.*playwright test\b/, '').replace(/--grep(-invert)? @webgl\b/, '').trim().replace(/\s+/g, ' ');
+      if (!byProjects.has(projects)) byProjects.set(projects, {});
+      byProjects.get(projects)[kind] ??= i;
+    });
+    for (const [projects, k] of byProjects) {
+      const label = `${path} (${projects || 'all projects'})`;
+      assert.equal(k.untagged, undefined, `${label} has a run with no @webgl selector`);
+      assert.ok(k.rest !== undefined, `${label} runs the rest with --grep-invert @webgl`);
+      assert.ok(k.webgl !== undefined, `${label} runs --grep @webgl`);
+      assert.ok(k.rest < k.webgl, `${label} runs the 3D tests after the rest`);
+    }
+  }
+});

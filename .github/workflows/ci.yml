@@ -21,5 +21,8 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       # WebGL here is software (SwiftShader, 85-105 ms full density): the 3D tests assert drawing only. U14 is timed locally on a GPU (PERF=1 GPU=1; ADR-0005).
       # Firefox's headless WebGL needs an X display for its EGL/GLX path (Mesa llvmpipe); without one it reports "Exhausted GL driver options" (#1260). Only Firefox runs under xvfb.
-      - run: npx playwright test --project=chromium --project=webkit
-      - run: xvfb-run -a npx playwright test --project=firefox
+      # Each step runs the 3D tests (@webgl) in a pass after the rest, so a loaded runner times out no three.js test against the others (#1309, CR #1327).
+      - run: npx playwright test --project=chromium --project=webkit --grep-invert @webgl
+      - run: npx playwright test --project=chromium --project=webkit --grep @webgl
+      - run: xvfb-run -a npx playwright test --project=firefox --grep-invert @webgl
+      - run: xvfb-run -a npx playwright test --project=firefox --grep @webgl

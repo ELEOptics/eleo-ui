@@ -546,6 +546,54 @@ test('font MIME from a mislabelled response', async ({ page }) => {
   expect(out).not.toContain('data:text/html');
 });
 
+// #1324 (plan #1320 O1, O3). Both tests are unguarded: #1319 unguarded O1 and #1215 unguarded O3.
+// oracle: spec XML 1.0 (5th ed.) section 3.1, production [41] Attribute ::= Name Eq AttValue (an attribute has a value): each returned string parses as image/svg+xml.
+test('keyed renderers parse as XML', async ({ page }) => {
+  await page.goto('/gallery/');
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+  const bad = await page.evaluate(async () => {
+    const layout = async (name) => (await fetch(`/tests/fixtures/layouts/${name}.json`)).json();
+    const pts = [[0, 1], [1, 2], [2, 1.5], [3, 3]];
+    const two = [{ label: 'A', index: 0, points: pts }, { label: 'B', index: 1, points: pts.map(([x, y]) => [x, y + 1]) }];
+    const key = [{ label: 'A', index: 0 }, { label: 'B', index: 1 }];
+    const gl = await layout('analysis-glasses'), an = await layout('analysis');
+    const cases = {
+      'curve below': () => window.ELEO.curve({ series: two, width: 480, height: 300 }),
+      'curve corner': () => window.ELEO.curve({ series: two, keyAt: 'top-right', width: 480, height: 300 }),
+      'spot below': () => window.ELEO.spot({ panels: [{ series: two }], unit: 'um', width: 400, height: 300 }),
+      'spot corner': () => window.ELEO.spot({ panels: [{ series: two }], keyAt: 'top-right', unit: 'um', width: 400, height: 300 }),
+      'layout2D key': () => window.ELEO.layout2D({ data: an, key, width: 1000 }),
+      'layout2D glass': () => window.ELEO.layout2D({ data: gl, key: 'glass', width: 1000 }),
+      'bars': () => window.ELEO.bars({ categories: ['a', 'b'], series: [{ label: 'S', values: [1, 2] }], width: 400, height: 300 }),
+    };
+    const out = [];
+    for (const [name, make] of Object.entries(cases)) {
+      let svg;
+      try { svg = make(); } catch (e) { out.push(`${name}: threw ${e.message}`); continue; }
+      const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+      const errs = doc.getElementsByTagName('parsererror').length;
+      if (errs || doc.documentElement.localName !== 'svg') out.push(`${name}: ${errs} parsererror, root ${doc.documentElement.localName}`);
+    }
+    return out;
+  });
+  expect(bad).toEqual([]);
+});
+
+// oracle: spec RFC 8081 (font/woff2 for a .woff2 resource): the embedded type comes from the URL, whatever type the browser's Blob keeps (what #1215 saw in Firefox).
+test("font MIME ignores the Blob's type", async ({ page }) => {
+  await page.addInitScript(() => { Blob.prototype.slice = function () { return this; }; });
+  await page.route(/\.woff2?(\?.*)?$/, async (route) => {
+    const res = await route.fetch();
+    await route.fulfill({ response: res, headers: { ...res.headers(), 'content-type': 'text/html; charset=utf-8' } });
+  });
+  await page.goto('/gallery/');
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+  const out = await page.locator(TILE).first().evaluate((el) => window.ELEO.standalone(el));
+  const urls = [...out.matchAll(/@font-face[^}]*?url\(\s*["']?([^"')]+)/g)].map((m) => m[1]);
+  expect(urls.length, 'faces embedded').toBeGreaterThan(0);
+  for (const u of urls) expect(u.startsWith('data:font/woff2;base64,'), u.slice(0, 40)).toBe(true);
+});
+
 // #1162 (plan #1175 O2). oracle: spec RFC 8081 (font/* types): a non-font response is retyped to its URL extension's font type, query string ignored; a font/* response or an unknown extension keeps its MIME.
 test('toDataUrl font MIME', async ({ page }) => {
   const serve = (type) => (r) => r.fulfill({ status: 200, headers: { 'content-type': type }, body: 'xx' });

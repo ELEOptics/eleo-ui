@@ -10,7 +10,7 @@ const S = JSON.parse(readFileSync(new URL('../../packages/plots/src/sample.json'
 const baseline = JSON.parse(readFileSync(new URL('../fixtures/renderers-baseline.json', import.meta.url), 'utf8'));
 const A = () => globalThis.ELEOSampleAdapters;
 // The same data-* blindness as split.test.js: the baseline predates the plan's data attributes.
-const bare = (m) => m.replace(/ data-[a-z0-9-]+="[^"]*"/g, '');
+const bare = (m) => m.replace(/ data-[a-z0-9-]+(="[^"]*")?/g, '');
 
 test('chromaticFocus draws the baseline tile', () => {
   assert.equal(bare(ELEO.curve(A().chromaticFocus(S))), bare(baseline.chromaticFocus));
