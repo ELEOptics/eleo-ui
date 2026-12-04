@@ -25,6 +25,7 @@
 | T | [#1175] | Plot types for phos |  | K's two bugs: a dropped NaN point shifts the hover and keyboard index of later points [#1168] (curve and spot write `data-skip`; `HoverEvent.segment`'s wording in `index.d.ts`), and exported fonts keep a `text/html` MIME [#1162]; with [#1164] and [#1169] (`dashOffset`, `limitMarks`). | ArrowUp and a hover's `segment` after a dropped NaN pair give data indices; with the font response stubbed to `text/html`, `standalone` embeds `data:font/woff2`; tiles unchanged; U14 holds for `interact`. | done 2026-11-17 |
 | J | [#1193] | Plot types for phos |  | `layout3D` on a typed `RecordedLayout` (revolved) with U12's glass fills, drawn with three.js (re-planned after the M1 course check stop, user 2026-11-20), mirrors in 3D. | U10 passes in Chromium, Firefox and WebKit. | done 2026-11-24 |
 | K | [#1258] | Plot types for phos | J | The breaking minor removing `kind` and the sample-shaped `data` (0.x: no 1.0 until a consumer has used the API, user 2026-11-18); split from [#1193] at its re-plan (user 2026-11-20), carrying its old O5-O7 and items [#1203]-[#1213], [#139]. | The breaking minor's changesets are on `main` (the npm publish is the user's, by the Version Packages PR). | done 2026-11-25 |
+| U | #1320 | Plot types for phos |  | K's leftovers: `keyMarkup`'s bare `data-key` makes a keyed `curve`, `spot` or `layout2D` string malformed XML (#1319: write `data-key=""`); the three.js gallery tests time out under full-gate load (#1309: cut the load, as a Playwright `workers` cap or a serial project, not a third budget raise). | Every keyed renderer's output parses as `image/svg+xml` with no `parsererror` (the DOMParser pattern of `tests/export.spec.js`, no new dependency); the three.js gallery tests run in a Playwright pass of their own after the rest (plan #1320, CR #1327, user: the named load did not reproduce #1309), no budget raised; every tile's Playwright screenshot unchanged. | done 2026-12-04 |
 
 ## Done outcomes
 
@@ -60,6 +61,16 @@
 
 ## Change log
 
+- 2026-12-04 next (director): U (K's leftovers: the `data-key` XML bug and the three.js gate timeouts) added and next. K (#1258) is done (PR #1259 merged 2026-11-26); no open plan and no row pin, so the independence rule binds nothing. The backlog holds one verified bug, #1319: `key.js:31` writes a bare ` data-key`, so a keyed `curve`, `spot` or `layout2D` string fails `xmllint` (the HTML parser hides it in the gallery and the specs); it is in plots 0.10.0 on npm, and the open Version Packages PR #1143 would ship it in 0.11.0, so it goes first. Whether #1143 waits for U or publishes first, with the fix as a patch, is the user's. With it, #1309: the three.js gallery tests time out under full-gate load (7 failures across 5 heads in K's run logs, with other repos' gates on the same Mac), and U's own gates run there too. Letter U: the key-response draft of 2026-11-18 was dropped before it got one. Runner-up: none; tolerance-curve still waits on ELEOptics/phos-core#372 (open, last touched 2026-10-20), and #1279 (the plots-svelte peer raise) waits on #1143. No kill criterion fired: K changed 0 of 112 shots; J's layout3D redraws in 14.25-15.80 ms on the GPU. In this commit: U14 moves to Done outcomes (T and J are done; the Constraints line keeps its budget for every row), and the Deferred rows of #125, #139, #639, #132, #133, #158 and #424 are dropped (closed by PRs #1214 and #1259); #86 now waits for the next plan editing `release.yml`. 19 issues deferred: the 13 kept, plus #1215, #1221, #1232, #1279, #1298 and #1316.
+- 2026-12-04: review (roadmap-reviewer, claude-opus-5-5)
+  - 1: accepted in part: #1221 and #1215 leave U; #1309 stays (it reddened K's gate on 5 heads and U's own gates run on the same Mac), and holding #1143 is left to the user
+  - 2: accepted: #1221 deferred to the next tile with a fractional height
+  - 3: accepted: #1215 deferred to a second failure
+  - 4: accepted: the exit is a load the tests cannot dodge, not three green gates
+  - 5: accepted: the archive and the Deferred rewrite are in this commit
+  - 6: accepted: the parse check reuses `tests/export.spec.js`'s DOMParser pattern
+  - 7: accepted: U cuts the load and raises no budget
+- 2026-11-25 done (orchestrator): K (#1258) done: the sample-free breaking minor (plots and plots-svelte minors) removes `kind`, the sample-shaped `data`, `./sample` and `eleo-plots-sample.js`; the gallery draws the sample through its own adapters with 0 of 112 shots changed. The plots-svelte peer raise waits for plots 0.11.0 on npm (CR #1310, user; #1279).
 - 2026-11-24 done (orchestrator): J ([#1193]) done: `layout3D` draws a recorded layout through three.js, mirrors, holes and obscurations included, in Chromium, Firefox and WebKit. U10's wording follows the user's default-view decision (near-axis from the object side, `iso` a preset; plan [#1193] CR [#1290]).
 - 2026-11-18 plan (user): J planned as [#1193] (3 milestones, 22 items). Interview: layout3D takes a `RecordedLayout` revolved, and U10's oracle becomes its closed-form projection (phos-core's 3D `visualize` is Rust only); mirrors drawn in 3D; `throughFocus` typed; `./sample` and `eleo-plots-sample.js` removed; the release is a breaking 0.x minor, not 1.0 ("no client has really used eleo-ui"). Absorbs [#158] and [#139]; supersedes [#125], [#639], [#424], [#132] and [#133], so their Deferred rows drop at the next pick.
 - 2026-11-18 next (director): J (typed `layout3D`, then the major release) next, the order as written. T is done (PR [#1182]). T left one keyboard measurement over 16 ms: an arrow on the 10,000-point spot with 10% dead points takes about 19.5 ms (plan [#1175]'s base). Row U (key response) was drafted ahead of J. The user deferred it: no row, and U14 is not extended to key response. It is filed as [#1192] and deferred, with [#850] (its candidate fix) still deferred. Runner-up: none. tolerance-curve still waits on ELEOptics/phos-core#372 (open, last touched 2026-10-20). No open plan and no row pin. No kill criterion fired: T's redraw and hover medians are under 16 ms. 20 issues deferred: the 18 before, plus [#1191] and [#1192].
@@ -136,12 +147,14 @@ it is the only record of a deferral (no issue comments), and `git log -p` is its
 | [#1192] | the user extending U14 to key response, or a consumer reporting slow arrow keys (user, 2026-11-18) | 2026-11-18 |
 | [#1191] | the next change to `interact.js:11`'s `data-skip` filter (no test can tell the two forms apart alone) | 2026-11-18 |
 | [#1167] | a spec using a matrix or dot-length spelling O1's scan misses (none today) | 2026-11-17 |
-| [#1215] | a second failure of `export.spec.js`'s "font MIME from a mislabelled response" in any gate (one in Firefox on 2026-11-19, then 5 of 5 reruns passed) | 2026-12-04 |
 | [#1221] | the next gallery tile with a fractional height, or the next plan editing `drawCanvas` in `gallery/index.html` ([#1198]'s whole-pixel trim holds until then) | 2026-12-04 |
 | [#1232] | a rendered-SVG check confirming it (the issue's `oklchx` rewrite), then the next plan editing `layout2d.js`'s glass polygons | 2026-12-04 |
 | [#1279] | the Version Packages PR [#1143] merging, which puts plots 0.11.0 on npm (CR [#1268], user: "after publish") | 2026-12-04 |
 | [#1298] | the next plan editing `layout3dThree.js` (it reruns the GPU perf test by hand, CR [#1257]) | 2026-12-04 |
 | [#1316] | the next plan changing `glass.js` with a red test (`check-tests-touched.sh` refuses a bare refactor) | 2026-12-04 |
+| [#1326] | a consumer that writes a renderer's string to a file without wrapping it (the issue's own trigger; phos-core's `render.mjs` wraps it) | 2026-12-04 |
+| [#1329] | the user's decision on O2's acceptance test: restate `gate.test.js:117`'s comment as "calls a 3D helper" (recommended), or widen the regex (tagging `export.spec.js`'s tile walkers moves the gate's heaviest tests into the `@webgl` pass) | 2026-12-04 |
+| [#1330] | the next plan editing README.md or CLAUDE.md's Commands (both commands still work; `npm test` runs both passes) | 2026-12-04 |
 
 ## Plans notes
 
@@ -304,3 +317,6 @@ H's backlog batched (nits never get a row alone; one row once they add up to a p
 [#984]: https://github.com/ELEOptics/eleo-ui/issues/984
 [#996]: https://github.com/ELEOptics/eleo-ui/issues/996
 [#997]: https://github.com/ELEOptics/eleo-ui/issues/997
+[#1326]: https://github.com/ELEOptics/eleo-ui/issues/1326
+[#1329]: https://github.com/ELEOptics/eleo-ui/issues/1329
+[#1330]: https://github.com/ELEOptics/eleo-ui/issues/1330
