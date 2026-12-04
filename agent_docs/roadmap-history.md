@@ -23,6 +23,8 @@
 | I | [#1076] | Plot types for phos |  | Export (U15): a small `standalone(svg)` helper that inlines resolved styles and embeds the plot fonts as `@font-face` (modelled on saveSvgAsPng, which does both, rather than svg-crowbar, which embeds no fonts; tokens through `css()` in `color.js`), and PNG through `canvas.toBlob` at a chosen scale; no new dependency unless the interview puts saveSvgAsPng to the user (ADR-0004 names export as the point to weigh a library again). The caller owns the button: one gallery tile shows a save button in `PlotCard`'s existing `actions` snippet, and `PlotCard` is unchanged. It exports what the current `view` draws (H's lesson, PR [#840]) and none of H's hover marks (`interact.js` draws them as HTML `div`s on the host; the plan checks it). For the interview, all the user's (U15 is an approved outcome): a `theme` option (a dark-theme user exporting for a paper), checking the exported text's font (a fallback font can pass the 1% pixel rule), comparing the PNG's pixels and not only its size, and dropping U15's canvas clause (`layout3D` is J's, and a `<canvas>` already has `toBlob`). A text-measuring test measures the em box (CR [#1070]). Not here: a server-side or headless export, phos's save dialog, legend placement outside the tile ([#534]). | U15 passes. | done 2026-11-16 |
 | K | [#1144] | Plot types for phos |  | H's backlog batched: the keyboard gaps [#1004], the tooltip's live region [#883], dashed limits crawling on a pan [#996] (and [#323] in `limits.js`), the specs' shared helpers [#855], [#1067], [#1064], [#1126], and `export.spec.js`'s flakes [#1118], [#1125] and duplicate helpers [#1098]. Not here: [#534], [#850], [#997]. | Arrow keys step bars and rays and start from the hovered point; `stop()` leaves the host's `tabindex` as it found it; the live region announces only rested or snapped points; dashes hold still on a pan; every tile's Playwright screenshot unchanged; U14 holds for `interact`. | done 2026-11-17 |
 | T | [#1175] | Plot types for phos |  | K's two bugs: a dropped NaN point shifts the hover and keyboard index of later points [#1168] (curve and spot write `data-skip`; `HoverEvent.segment`'s wording in `index.d.ts`), and exported fonts keep a `text/html` MIME [#1162]; with [#1164] and [#1169] (`dashOffset`, `limitMarks`). | ArrowUp and a hover's `segment` after a dropped NaN pair give data indices; with the font response stubbed to `text/html`, `standalone` embeds `data:font/woff2`; tiles unchanged; U14 holds for `interact`. | done 2026-11-17 |
+| J | [#1193] | Plot types for phos |  | `layout3D` on a typed `RecordedLayout` (revolved) with U12's glass fills, drawn with three.js (re-planned after the M1 course check stop, user 2026-11-20), mirrors in 3D. | U10 passes in Chromium, Firefox and WebKit. | done 2026-11-24 |
+| K | [#1258] | Plot types for phos | J | The breaking minor removing `kind` and the sample-shaped `data` (0.x: no 1.0 until a consumer has used the API, user 2026-11-18); split from [#1193] at its re-plan (user 2026-11-20), carrying its old O5-O7 and items [#1203]-[#1213], [#139]. | The breaking minor's changesets are on `main` (the npm publish is the user's, by the Version Packages PR). | done 2026-11-25 |
 
 ## Done outcomes
 
@@ -47,6 +49,8 @@
 | U21 | Every Map2D tile has x,y axes and a ticked colorbar; no grid by default, and asked for it draws over the image per axis in a grid token per colormap. | `closed-form axisTicks's 1-2-5 rule`; `spec WCAG 2.1: each map's grid token ≥ 2:1 (minor ≥ 1.3:1) against its own map's end stops, under 2.6:1 (minor 1.7:1) against its ground stop (ember 0, wave 4) or, for viridis and gray, the nearer end (CR #765), both themes (CR #756)` | R |
 | U22 | `layout3D` paints the rays over the image plane they end on. | `user: request 9 of 2026-11-06`; `property: the plane's pixels with rays are a strict subset of those without` | R |
 | U23 | Clamped `layout2D` field labels no longer stack ([#669]). | `property: clamped labels 1 em apart` | R |
+| U10 | `layout3D` takes a recorded layout (`RecordedLayout`, revolved: phos-core's 3D `visualize` is not in its Python client) with U12's glass fills; mirrors, holes and obscurations included. Drawn with three.js (an optional peer, `@eleoptics/plots/layout3d`), an orthographic camera, by default near the optical axis from the object side (yaw 70, pitch -15; plan [#1193] CR [#1290], user), `iso` a preset. The interactive 3D viewport stays in phos (three.js through threlte). | `closed-form: an orthographic projection with rotation matrices written in the test, of the recorded sample achromat, Cooke glasses and Wandersleb layouts: every revolved profile point, projected through layout3D's three.js camera, within 0.5 px`; `reference: layout2D's element polygons for the same layout: the front view's meridian vertices within 0.5 px` (added by the user at the plan [#1193] re-plan); `property: every face of an element carries glassFill's fill for its glass`; `reference: layout2D's mirrorBodies, revolved, for the Cassegrain` (oracle changed by the user at plan [#1193]) | J |
+| U14 | Plots redraw fast enough for live updates during optimization: at reference sizes (10 000 spot points, a 256 × 256 map, 20 curves of 200 points, a 50-surface layout with 3 fields of 21 rays, 50 surfaces × 7 Seidel terms of bars plus the total) each renderer redraws in under 16 ms. | `measurement: performance.now() in the Playwright gallery tests, median of 20 redraws in headless Chromium on the developer's machine, recorded in the plan's Change log by each row that changes a renderer's drawing (not a CI gate)` | T, J |
 
 ## Done kill criteria
 
@@ -56,8 +60,20 @@
 
 ## Change log
 
-- 2026-11-17 done (orchestrator): T done as #1175 (PR #1182). CR #1183 (user) dropped ArrowUp from O3: it is about 19.5 ms on a 10,000-point dead-point spot on `main` already, so U14 is missed on that keyboard path (no row owns it yet). Review CR #1185: `data-skip` hover was O(points × skips), fixed to 5.55 ms.
-- 2026-11-17 plan (user): T planned as #1175 (1 milestone, 9 items). Interview: #1169 and spot taken in; the dropped indices go in a new `data-skip` attribute, so `data-from` and its CR #984 tests keep their meaning (round 3, after the critic); an unknown font extension keeps its MIME; patch changesets. #1169's Deferred row is dropped: 18 issues deferred.
+- 2026-11-24 done (orchestrator): J ([#1193]) done: `layout3D` draws a recorded layout through three.js, mirrors, holes and obscurations included, in Chromium, Firefox and WebKit. U10's wording follows the user's default-view decision (near-axis from the object side, `iso` a preset; plan [#1193] CR [#1290]).
+- 2026-11-18 plan (user): J planned as [#1193] (3 milestones, 22 items). Interview: layout3D takes a `RecordedLayout` revolved, and U10's oracle becomes its closed-form projection (phos-core's 3D `visualize` is Rust only); mirrors drawn in 3D; `throughFocus` typed; `./sample` and `eleo-plots-sample.js` removed; the release is a breaking 0.x minor, not 1.0 ("no client has really used eleo-ui"). Absorbs [#158] and [#139]; supersedes [#125], [#639], [#424], [#132] and [#133], so their Deferred rows drop at the next pick.
+- 2026-11-18 next (director): J (typed `layout3D`, then the major release) next, the order as written. T is done (PR [#1182]). T left one keyboard measurement over 16 ms: an arrow on the 10,000-point spot with 10% dead points takes about 19.5 ms (plan [#1175]'s base). Row U (key response) was drafted ahead of J. The user deferred it: no row, and U14 is not extended to key response. It is filed as [#1192] and deferred, with [#850] (its candidate fix) still deferred. Runner-up: none. tolerance-curve still waits on ELEOptics/phos-core#372 (open, last touched 2026-10-20). No open plan and no row pin. No kill criterion fired: T's redraw and hover medians are under 16 ms. 20 issues deferred: the 18 before, plus [#1191] and [#1192].
+- 2026-11-18 (user): row U dropped before it was published. The 19.5 ms keyboard path goes to the backlog ([#1192]), and U14 stays about renderer redraws.
+- 2026-11-18: review (roadmap-reviewer, claude-opus-5-5) of row U's draft
+  - 1: accepted (cold measure), moot: row dropped; carried into [#1192]
+  - 2: accepted (profile before the cache), moot: row dropped; carried into [#1192]
+  - 3: accepted: put to the user, who did not extend U14
+  - 4: accepted, moot: row dropped
+  - 5: accepted, moot: row dropped
+  - 6: accepted: [#1191] deferred to the next change to `interact.js:11`
+  - 7: accepted: put to the user, who deferred the row
+- 2026-11-17 done (orchestrator): T done as [#1175] (PR [#1182]). CR [#1183] (user) dropped ArrowUp from O3: it is about 19.5 ms on a 10,000-point dead-point spot on `main` already, so U14 is missed on that keyboard path (no row owns it yet). Review CR [#1185]: `data-skip` hover was O(points × skips), fixed to 5.55 ms.
+- 2026-11-17 plan (user): T planned as [#1175] (1 milestone, 9 items). Interview: [#1169] and spot taken in; the dropped indices go in a new `data-skip` attribute, so `data-from` and its CR [#984] tests keep their meaning (round 3, after the critic); an unknown font extension keeps its MIME; patch changesets. [#1169]'s Deferred row is dropped: 18 issues deferred.
 - 2026-11-17 next (director): T (K's two bugs) added and next, before J. K left two verified bugs: a dropped NaN pair shifts the hover and keyboard index of every later point in the mark ([#1168]: `curve.js:46-49` leaves the pair out of `d` and `:87` counts finite points into `data-from`, so `interact.js:77` and `:84` index drawn points; `index.d.ts:505` documents that), and `toDataUrl` keeps the font response's MIME, so an export can embed a `data:text/html` font ([#1162], seen in [#1118]'s spike). Verified bugs come before J's major release, which would ship both. T takes [#1164] (the same spec as [#1168]'s red test). Runner-up: J, last as seeded: no consumer asks for typed `layout3D` yet, and its leftovers ([#125], [#139], [#86], [#132], [#133], [#158], [#639]) wait on it. tolerance-curve still waits on ELEOptics/phos-core#372 (open, last touched 2026-10-20). No open plan and no row pin. No kill criterion fired. 19 issues deferred: the 17 before, plus [#1167] and [#1169].
 - 2026-11-17: review (roadmap-reviewer, claude-opus-5-5)
   - 1: accepted
@@ -108,25 +124,24 @@ it is the only record of a deferral (no issue comments), and `git log -p` is its
 | Issue | Waits for | Since |
 | -- | -- | -- |
 | [#70] | a layout we draw with crowding field labels: the user accepted three fields at plan [#337]'s M1 demo (2026-10-30) and named a legend in place of image-plane labels as the option to weigh then | 2026-10-06 |
-| [#125] | the next plan editing `glass.js` or its tests (J's glass fills) | 2026-10-07 |
-| [#139] | the next plan editing `glass.js` (J) | 2026-10-07 |
-| [#639] | row J, which removes the sample canvas path (`map2d.js:184`'s 1 bitmap px wavefront rim, a hairline at dpr 2–3) and makes it moot: R dropped its two gallery tiles, so no tile shows it; a plan editing that path first takes it | 2026-11-05 |
 | [#257] | a consumer passing a typed-array range (outside `index.d.ts`'s contract) | 2026-10-12 |
 | [#281] | a review asking for a shared U14 harness (O and H measured the renderers they touched the existing way; H added the hover test to `perf.spec.js` the same way) | 2026-10-12 |
 | [#230] | the next plan editing the style lint's exemptions | 2026-10-09 |
 | [#534] | a consumer (phos) that places a legend outside a tile's footer (user, roadmap review 2026-11-04) | 2026-11-05 |
 | [#671] | the next plan editing `scripts/record-phos-core.py` (tolerance-curve, once ELEOptics/phos-core#372 closes) | 2026-11-10 |
 | [#602] | the user's decision on ADR-0003's wording (the wrappers measure the layout size, `fit` the transformed size), or a consumer that scales a wrapper's ancestor | 2026-11-05 |
-| [#86] | row J's release (edits `release.yml`) | 2026-10-06 |
-| [#132] | row J's release (edits `iife.js`) | 2026-10-07 |
-| [#133] | row J's release (edits the classic-build tests) | 2026-10-07 |
-| [#158] | row J (decides whether `--stroke-ray` stays) | 2026-10-08 |
+| [#86] | the next plan editing `release.yml` (J's release did not touch it) | 2026-10-06 |
 | [#997] | a zoomed map whose redraw slows as CR [#984]'s did: measured flat from 1x to 1000x on 2026-11-11 | 2026-11-11 |
-| [#850] | a measured `interact` path over 16 ms that a parse cache fixes; candidate fix for #1192 | 2026-11-11 |
+| [#850] | a measured `interact` path over 16 ms that a parse cache fixes; candidate fix for [#1192] | 2026-11-11 |
 | [#1192] | the user extending U14 to key response, or a consumer reporting slow arrow keys (user, 2026-11-18) | 2026-11-18 |
 | [#1191] | the next change to `interact.js:11`'s `data-skip` filter (no test can tell the two forms apart alone) | 2026-11-18 |
 | [#1167] | a spec using a matrix or dot-length spelling O1's scan misses (none today) | 2026-11-17 |
-| [#424] | a Chromium bump or CI run that changes the sample map's PNG bytes (a pixel tolerance changes an approved oracle, the user's); plan [#1018] keeps the test Chromium-only (user, 2026-11-12) | 2026-10-31 |
+| [#1215] | a second failure of `export.spec.js`'s "font MIME from a mislabelled response" in any gate (one in Firefox on 2026-11-19, then 5 of 5 reruns passed) | 2026-12-04 |
+| [#1221] | the next gallery tile with a fractional height, or the next plan editing `drawCanvas` in `gallery/index.html` ([#1198]'s whole-pixel trim holds until then) | 2026-12-04 |
+| [#1232] | a rendered-SVG check confirming it (the issue's `oklchx` rewrite), then the next plan editing `layout2d.js`'s glass polygons | 2026-12-04 |
+| [#1279] | the Version Packages PR [#1143] merging, which puts plots 0.11.0 on npm (CR [#1268], user: "after publish") | 2026-12-04 |
+| [#1298] | the next plan editing `layout3dThree.js` (it reruns the GPU perf test by hand, CR [#1257]) | 2026-12-04 |
+| [#1316] | the next plan changing `glass.js` with a red test (`check-tests-touched.sh` refuses a bare refactor) | 2026-12-04 |
 
 ## Plans notes
 
@@ -195,6 +210,7 @@ H's backlog batched (nits never get a row alone; one row once they add up to a p
 [#1125]: https://github.com/ELEOptics/eleo-ui/issues/1125
 [#1126]: https://github.com/ELEOptics/eleo-ui/issues/1126
 [#1134]: https://github.com/ELEOptics/eleo-ui/issues/1134
+[#1143]: https://github.com/ELEOptics/eleo-ui/issues/1143
 [#1144]: https://github.com/ELEOptics/eleo-ui/issues/1144
 [#1160]: https://github.com/ELEOptics/eleo-ui/issues/1160
 [#1161]: https://github.com/ELEOptics/eleo-ui/issues/1161
@@ -205,9 +221,27 @@ H's backlog batched (nits never get a row alone; one row once they add up to a p
 [#1169]: https://github.com/ELEOptics/eleo-ui/issues/1169
 [#1170]: https://github.com/ELEOptics/eleo-ui/issues/1170
 [#1175]: https://github.com/ELEOptics/eleo-ui/issues/1175
+[#1182]: https://github.com/ELEOptics/eleo-ui/issues/1182
+[#1183]: https://github.com/ELEOptics/eleo-ui/issues/1183
+[#1185]: https://github.com/ELEOptics/eleo-ui/issues/1185
 [#1191]: https://github.com/ELEOptics/eleo-ui/issues/1191
+[#1192]: https://github.com/ELEOptics/eleo-ui/issues/1192
+[#1193]: https://github.com/ELEOptics/eleo-ui/issues/1193
+[#1198]: https://github.com/ELEOptics/eleo-ui/issues/1198
+[#1203]: https://github.com/ELEOptics/eleo-ui/issues/1203
+[#1213]: https://github.com/ELEOptics/eleo-ui/issues/1213
+[#1215]: https://github.com/ELEOptics/eleo-ui/issues/1215
+[#1221]: https://github.com/ELEOptics/eleo-ui/issues/1221
+[#1232]: https://github.com/ELEOptics/eleo-ui/issues/1232
 [#125]: https://github.com/ELEOptics/eleo-ui/issues/125
+[#1257]: https://github.com/ELEOptics/eleo-ui/issues/1257
+[#1258]: https://github.com/ELEOptics/eleo-ui/issues/1258
 [#126]: https://github.com/ELEOptics/eleo-ui/issues/126
+[#1268]: https://github.com/ELEOptics/eleo-ui/issues/1268
+[#1279]: https://github.com/ELEOptics/eleo-ui/issues/1279
+[#1290]: https://github.com/ELEOptics/eleo-ui/issues/1290
+[#1298]: https://github.com/ELEOptics/eleo-ui/issues/1298
+[#1316]: https://github.com/ELEOptics/eleo-ui/issues/1316
 [#132]: https://github.com/ELEOptics/eleo-ui/issues/132
 [#133]: https://github.com/ELEOptics/eleo-ui/issues/133
 [#139]: https://github.com/ELEOptics/eleo-ui/issues/139
