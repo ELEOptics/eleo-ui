@@ -5,7 +5,7 @@
 // caller's width, or none, never 0 or NaN. Map2D's typed SVG is drawn in an effect, which does not run in SSR, so it is checked for its frame only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -224,7 +224,9 @@ test('Layout3D passes view through and the docs describe the layout3d entry', ()
   const svelte = readFileSync(new URL('packages/plots-svelte/README.md', root), 'utf8');
   assert.match(svelte, /`view`/, 'plots-svelte README does not describe view');
   assert.match(svelte, /three/, 'plots-svelte README does not name the three peer');
-  const cs = readFileSync(new URL('.changeset/layout3d-typed.md', root), 'utf8');
+  // `changeset version` moves the text to the CHANGELOG and deletes the file
+  const pending = new URL('.changeset/layout3d-typed.md', root);
+  const cs = readFileSync(existsSync(pending) ? pending : new URL('packages/plots-svelte/CHANGELOG.md', root), 'utf8');
   assert.match(cs, /@eleoptics\/plots\/layout3d/, 'changeset does not name the layout3d entry');
   assert.match(cs, /eleo-layout3d\.js/, 'changeset does not name the IIFE');
   assert.match(cs, /optional peer/, 'changeset does not name three as an optional peer');
