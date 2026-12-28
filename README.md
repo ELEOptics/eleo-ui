@@ -1,6 +1,6 @@
 # eleo-ui
 
-The design tokens and optical plots behind ELEO's tools, including Phos and eleoptics.com, open for anyone building on Aurora or drawing their own optical systems.
+The design tokens and optical plots behind ELEO™'s tools, including Phos™ and eleoptics.com, open for anyone drawing their own optical systems.
 
 | Package | What it is |
 | -- | -- |
@@ -45,6 +45,10 @@ In Svelte:
 
 `Map2D` draws a typed grid as SVG with axes and a colorbar.
 
+## Design guide
+
+[`design/`](design) holds the rules behind the tokens and plots: voice, color, type, components and logos.
+
 ## Work on it
 
 ```bash
@@ -73,4 +77,4 @@ Releases run from GitHub Actions (`.github/workflows/release.yml`). Merging to m
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The ELEO™, ELEOptics™, Phos™ and Phos Core™ names and logos are not included: see [design/logos/LICENSE.md](design/logos/LICENSE.md).
