@@ -594,6 +594,29 @@ test("font MIME ignores the Blob's type", async ({ page }) => {
   for (const u of urls) expect(u.startsWith('data:font/woff2;base64,'), u.slice(0, 40)).toBe(true);
 });
 
+// oracle: spec WOFF 2.0 section 4.1, WOFF 1.0 section 3 and OpenType "Organization of an OpenType font" (each format's signature): a font at a URL without
+// an extension, served as text/html, is typed by its first four bytes.
+test('font MIME from the bytes when the URL has no extension', async ({ page }) => {
+  const sigs = { Woff2: ['wOF2', 'font/woff2'], Woff: ['wOFF', 'font/woff'], Otf: ['OTTO', 'font/otf'], Ttf: ['\0\x01\0\0', 'font/ttf'] };
+  for (const [name, [sig]] of Object.entries(sigs)) {
+    await page.route(`**/probe-font?kit=${name}`, (r) => r.fulfill({ status: 200, headers: { 'content-type': 'text/html; charset=utf-8' }, body: Buffer.from(sig + 'rest', 'latin1') }));
+  }
+  await page.goto('/gallery/');
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+  const out = await page.evaluate(async (names) => {
+    const st = document.createElement('style');
+    st.textContent = names.map((n) => `@font-face { font-family: Probe${n}; font-weight: 400; src: url("/probe-font?kit=${n}"); }`).join(' ');
+    document.head.prepend(st);
+    const host = document.createElement('div');
+    document.body.append(host);
+    host.innerHTML = `<svg viewBox="0 0 10 10" width="10" height="10">${names.map((n) => `<text style="font-family: Probe${n}">a</text>`).join('')}</svg>`;
+    return window.ELEO.standalone(host.firstChild);
+  }, Object.keys(sigs));
+  for (const [name, [, type]] of Object.entries(sigs)) {
+    expect(new RegExp(`font-family:\\s*["']?Probe${name}["']?;[^}]*?url\\(\\s*["']?data:([^,]*),`).exec(out)?.[1], name).toBe(`${type};base64`);
+  }
+});
+
 // #1162 (plan #1175 O2). oracle: spec RFC 8081 (font/* types): a non-font response is retyped to its URL extension's font type, query string ignored; a font/* response or an unknown extension keeps its MIME.
 test('toDataUrl font MIME', async ({ page }) => {
   const serve = (type) => (r) => r.fulfill({ status: 200, headers: { 'content-type': type }, body: 'xx' });

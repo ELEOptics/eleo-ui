@@ -9,8 +9,10 @@ const PROPS = [
   'stroke-linejoin', 'shape-rendering',
 ];
 
-// A server may label font bytes text/html (Google Fonts does); retype by the URL's extension so the data URL names a font.
+// A server may label font bytes text/html (Google Fonts does); retype by the URL's extension, or by the font's first four bytes
+// where the URL has none (Google's /l/font?kit=...), so the data URL names a font.
 const FONT_TYPES = { woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf' };
+const FONT_SIGNATURES = { wOF2: 'font/woff2', wOFF: 'font/woff', OTTO: 'font/otf', '\0\x01\0\0': 'font/ttf' };
 const toDataUrl = async (url) => {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
@@ -18,7 +20,11 @@ const toDataUrl = async (url) => {
   const type = FONT_TYPES[/\.([a-z0-9]+)$/i.exec(new URL(url, location.href).pathname)?.[1].toLowerCase()];
   return new Promise((ok, no) => {
     const r = new FileReader();
-    r.onload = () => ok(type && !blob.type.startsWith('font/') ? 'data:' + type + r.result.slice(r.result.indexOf(';base64,')) : r.result);
+    r.onload = () => {
+      const at = r.result.indexOf(';base64,');
+      const font = type || FONT_SIGNATURES[atob(r.result.slice(at + 8, at + 16)).slice(0, 4)];
+      ok(font && !blob.type.startsWith('font/') ? 'data:' + font + r.result.slice(at) : r.result);
+    };
     r.onerror = no;
     r.readAsDataURL(blob);
   });
