@@ -1,5 +1,7 @@
 # eleo-ui (agent entry)
 
+For any AI agent, not only Claude: `AGENTS.md` is a link to this file. Edit this one.
+
 ELEO's shared visual layer: design tokens, optical plot renderers and their Svelte components, published to npm as `@eleoptics/*`. Read `agent_docs/agents/workflow.md` before any task.
 Plans: `agent_docs/plans/`. Decisions: `agent_docs/adr/`. Humans: `README.md`.
 
